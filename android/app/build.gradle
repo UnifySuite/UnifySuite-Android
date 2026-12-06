@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "site.mediahub.app"
+    namespace = "site.unifysuite.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "site.mediahub.app"
+        applicationId "site.unifysuite.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 3
@@ -17,8 +17,8 @@ android {
         }
     }
     signingConfigs {
-        mediahub {
-            storeFile file("mediahub.keystore")
+        unifysuite {
+            storeFile file("unifysuite.keystore")
             storePassword "mediahub2026"
             keyAlias "mediahub"
             keyPassword "mediahub2026"
@@ -26,10 +26,10 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.mediahub
+            signingConfig signingConfigs.unifysuite
         }
         release {
-            signingConfig signingConfigs.mediahub
+            signingConfig signingConfigs.unifysuite
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

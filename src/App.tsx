@@ -14,14 +14,14 @@ export function App() {
   const [currentView, setCurrentView] = useState<AppView>('hub');
   const [lang, setLang] = useState<Language>(() => {
     if (typeof localStorage !== 'undefined') {
-      const saved = localStorage.getItem('mediahub_lang');
+      const saved = localStorage.getItem('unifysuite_lang');
       if (saved === 'es' || saved === 'en') return saved;
     }
     return 'es';
   });
   const [isDark, setIsDark] = useState<boolean>(() => {
     if (typeof localStorage !== 'undefined') {
-      const savedTheme = localStorage.getItem('mediahub_theme');
+      const savedTheme = localStorage.getItem('unifysuite_theme');
       if (savedTheme !== null) return savedTheme === 'dark';
     }
     return true;
@@ -41,7 +41,7 @@ export function App() {
     }
 
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('mediahub_theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('unifysuite_theme', isDark ? 'dark' : 'light');
     }
   }, [isDark, lang]);
 
@@ -66,7 +66,7 @@ export function App() {
     const nextLang = lang === 'es' ? 'en' : 'es';
     setLang(nextLang);
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('mediahub_lang', nextLang);
+      localStorage.setItem('unifysuite_lang', nextLang);
     }
   };
 

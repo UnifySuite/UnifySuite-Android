@@ -347,3 +347,4 @@ export function convertJsonToCsv(jsonText: string): string {
 
   return lines.join('\n');
 }
+

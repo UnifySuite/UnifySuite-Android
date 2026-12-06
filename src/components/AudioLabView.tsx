@@ -22,6 +22,7 @@ import {
   Zap,
   Sliders,
   AlertCircle,
+  CheckCircle2,
   Lock,
 } from 'lucide-react';
 
@@ -42,7 +43,7 @@ const BYTEBEAT_PRESETS: BytebeatPreset[] = [
   {
     id: 'cyberpunk',
     name: 'Cyberpunk Arp',
-    author: 'MediaHub',
+    author: 'UnifySuite',
     formula: '((t * ("36364689"[t >> 13 & 7] & 15)) / 12 & 128) + (((t >> 10 ^ t >> 12) % 11) * 12)',
     sampleRate: 11025,
     desc_es: 'Arpegio sintetizado futurista.',
@@ -69,7 +70,7 @@ const BYTEBEAT_PRESETS: BytebeatPreset[] = [
   {
     id: 'space',
     name: 'Space Siren',
-    author: 'MediaHub',
+    author: 'UnifySuite',
     formula: '(t * (t >> 8 | t >> 9) & 46 & t >> 8) ^ (t & t >> 13 | t >> 6)',
     sampleRate: 11025,
     desc_es: 'Efecto cósmico modulado en frecuencia.',
@@ -89,6 +90,7 @@ export const AudioLabView: React.FC<AudioLabViewProps> = ({ lang }) => {
   const [zoom, setZoom] = useState<number>(1);
   const [lastSfx, setLastSfx] = useState<SfxType>('bubble');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -329,6 +331,7 @@ export const AudioLabView: React.FC<AudioLabViewProps> = ({ lang }) => {
     if (isInfiniteLoop) return;
     soundManager.playClick();
     setErrorMsg(null);
+    setStatusMsg(null);
 
     try {
       const samples = generateBytebeatSamples(currentFormula, sampleRate, exportDuration);
@@ -336,29 +339,48 @@ export const AudioLabView: React.FC<AudioLabViewProps> = ({ lang }) => {
       const fileName = `AudioLab_Bytebeat_${Date.now()}.wav`;
 
       if (andShare) {
-        await shareOrSaveBlob(blob, fileName, fileName, 'AudioLab Bytebeat WAV');
+        const outcome = await shareOrSaveBlob(blob, fileName, fileName, 'AudioLab Bytebeat WAV');
+        setStatusMsg(
+          outcome === 'shared'
+            ? `${getTranslation(lang, 'file_shared_toast')}: ${fileName}`
+            : `${getTranslation(lang, 'file_saved_toast')}: Downloads/UnifySuite/${fileName}`
+        );
       } else {
-        saveBlobAsFile(blob, fileName);
+        const location = await saveBlobAsFile(blob, fileName);
+        setStatusMsg(`${getTranslation(lang, 'file_saved_toast')}: ${location}`);
       }
       soundManager.playSuccess();
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
-      setErrorMsg(`${getTranslation(lang, 'audio_formula_error')}: ${detail}`);
+      setErrorMsg(`${getTranslation(lang, 'file_export_error')}: ${detail}`);
     }
   };
 
   const handleExportSfxWav = async (andShare: boolean) => {
     soundManager.playClick();
-    const sfxRate = 44100;
-    const samples = generateProceduralSfxSamples(lastSfx, sfxRate);
-    const blob = createWavBlobFromSamples(samples, sfxRate);
-    const fileName = `AudioLab_SFX_${lastSfx}_${Date.now()}.wav`;
-    if (andShare) {
-      await shareOrSaveBlob(blob, fileName, fileName, `AudioLab SFX (${lastSfx})`);
-    } else {
-      saveBlobAsFile(blob, fileName);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const sfxRate = 44100;
+      const samples = generateProceduralSfxSamples(lastSfx, sfxRate);
+      const blob = createWavBlobFromSamples(samples, sfxRate);
+      const fileName = `AudioLab_SFX_${lastSfx}_${Date.now()}.wav`;
+      if (andShare) {
+        const outcome = await shareOrSaveBlob(blob, fileName, fileName, `AudioLab SFX (${lastSfx})`);
+        setStatusMsg(
+          outcome === 'shared'
+            ? `${getTranslation(lang, 'file_shared_toast')}: ${fileName}`
+            : `${getTranslation(lang, 'file_saved_toast')}: Downloads/UnifySuite/${fileName}`
+        );
+      } else {
+        const location = await saveBlobAsFile(blob, fileName);
+        setStatusMsg(`${getTranslation(lang, 'file_saved_toast')}: ${location}`);
+      }
+      soundManager.playSuccess();
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setErrorMsg(`${getTranslation(lang, 'file_export_error')}: ${detail}`);
     }
-    soundManager.playSuccess();
   };
 
   return (
@@ -367,6 +389,12 @@ export const AudioLabView: React.FC<AudioLabViewProps> = ({ lang }) => {
         <div className="rounded-2xl px-4 py-3 text-xs font-medium flex items-center gap-2 border bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-300">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+      {statusMsg && (
+        <div className="rounded-2xl px-4 py-3 text-xs font-medium flex items-center gap-2 border bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+          <CheckCircle2 className="w-4 h-4 shrink-0" />
+          <span>{statusMsg}</span>
         </div>
       )}
 

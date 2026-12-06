@@ -125,3 +125,4 @@ export const APP_REGISTRY: AppRegistryItem[] = [
     category: 'stream',
   },
 ];
+

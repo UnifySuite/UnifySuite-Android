@@ -1,8 +1,8 @@
 import { App as CapacitorApp } from '@capacitor/app';
 
-export const GITHUB_REPO = 'Media-Hub-Site/Android';
+export const GITHUB_REPO = 'UnifySuite/Android';
 const API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
-const FALLBACK_APK = 'MediaHub-Mobile.apk';
+const FALLBACK_APK = 'UnifySuite-Mobile.apk';
 
 export interface AndroidUpdateInfo {
   currentVersion: string;

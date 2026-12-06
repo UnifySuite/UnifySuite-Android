@@ -7,11 +7,11 @@ class SoundController {
 
   constructor() {
     if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-      const savedSound = localStorage.getItem('mediahub_sound_enabled');
+      const savedSound = localStorage.getItem('unifysuite_sound_enabled');
       if (savedSound !== null) {
         this.soundEnabled = savedSound === 'true';
       }
-      const savedHaptics = localStorage.getItem('mediahub_haptics_enabled');
+      const savedHaptics = localStorage.getItem('unifysuite_haptics_enabled');
       if (savedHaptics !== null) {
         this.hapticsEnabled = savedHaptics === 'true';
       }
@@ -41,7 +41,7 @@ class SoundController {
   public setSoundEnabled(enabled: boolean) {
     this.soundEnabled = enabled;
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('mediahub_sound_enabled', String(enabled));
+      localStorage.setItem('unifysuite_sound_enabled', String(enabled));
     }
   }
 
@@ -52,7 +52,7 @@ class SoundController {
   public setHapticsEnabled(enabled: boolean) {
     this.hapticsEnabled = enabled;
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('mediahub_haptics_enabled', String(enabled));
+      localStorage.setItem('unifysuite_haptics_enabled', String(enabled));
     }
   }
 
@@ -124,3 +124,4 @@ class SoundController {
 }
 
 export const soundManager = new SoundController();
+

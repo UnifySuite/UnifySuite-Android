@@ -1,6 +1,6 @@
-# MediaHub Mobile (Android)
+# UnifySuite Mobile (Android)
 
-Versión móvil y multiplataforma del ecosistema **Media Hub**, construida con **React + TypeScript + TailwindCSS v4 + Capacitor 8**.
+Versión móvil y multiplataforma del ecosistema **UnifySuite**, construida con **React + TypeScript + TailwindCSS v4 + Capacitor 8**.
 
 ---
 
@@ -45,4 +45,4 @@ El workflow [`.github/workflows/build-android.yml`](.github/workflows/build-andr
 1. `npm ci`
 2. `npm run typecheck`, `npm run lint` y `npm test`
 3. `npm run build` + `npx cap sync android`
-4. `./gradlew assembleDebug` (JDK 21) y publica `MediaHub-Mobile.apk` como artefacto (y Release automático en tags `v*`).
+4. `./gradlew assembleDebug` (JDK 21) y publica `UnifySuite-Mobile.apk` como artefacto (y Release automático en tags `v*`).

@@ -157,20 +157,72 @@ export const ImageConverterView: React.FC<ImageConverterViewProps> = ({ lang }) 
     return `${baseName}_converted.${result.formatExt}`;
   };
 
-  const handleDownloadResult = (result: ProcessedImageResult) => {
+  const handleDownloadResult = async (result: ProcessedImageResult) => {
     soundManager.playClick();
-    saveBlobAsFile(result.processedBlob, buildOutputName(result));
+    const fileName = buildOutputName(result);
+    try {
+      const location = await saveBlobAsFile(result.processedBlob, fileName);
+      soundManager.playSuccess();
+      setStatusMessage({
+        type: 'success',
+        text: `${getTranslation(lang, 'file_saved_toast')}: ${location}`,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatusMessage({
+        type: 'error',
+        text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+      });
+    }
+  };
+
+  const handleDownloadAllResults = async () => {
+    if (results.length === 0) return;
+    soundManager.playClick();
+    try {
+      let lastLocation = '';
+      for (const result of results) {
+        lastLocation = await saveBlobAsFile(result.processedBlob, buildOutputName(result));
+      }
+      soundManager.playSuccess();
+      setStatusMessage({
+        type: 'success',
+        text: `${getTranslation(lang, 'file_saved_toast')}: ${results.length > 1 ? 'Downloads/UnifySuite' : lastLocation}`,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatusMessage({
+        type: 'error',
+        text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+      });
+    }
   };
 
   const handleShareResult = async (result: ProcessedImageResult) => {
     soundManager.playClick();
     const fileName = buildOutputName(result);
-    await shareOrSaveBlob(
-      result.processedBlob,
-      fileName,
-      fileName,
-      'Processed with Media Hub Mobile'
-    );
+    try {
+      const outcome = await shareOrSaveBlob(
+        result.processedBlob,
+        fileName,
+        fileName,
+        'Processed with UnifySuite Mobile'
+      );
+      soundManager.playSuccess();
+      setStatusMessage({
+        type: 'success',
+        text:
+          outcome === 'shared'
+            ? `${getTranslation(lang, 'file_shared_toast')}: ${fileName}`
+            : `${getTranslation(lang, 'file_saved_toast')}: Downloads/UnifySuite/${fileName}`,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatusMessage({
+        type: 'error',
+        text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+      });
+    }
   };
 
   const formatBytes = (bytes: number) => {
@@ -602,7 +654,22 @@ export const ImageConverterView: React.FC<ImageConverterViewProps> = ({ lang }) 
               </p>
             </div>
           ) : (
-            results.map((res) => {
+            <>
+              {results.length > 1 && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => void handleDownloadAllResults()}
+                    className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>
+                      {getTranslation(lang, 'img_btn_download_all')} ({results.length})
+                    </span>
+                  </button>
+                </div>
+              )}
+              {results.map((res) => {
               const diffPercent = Math.round(
                 ((res.originalSize - res.processedSize) / Math.max(1, res.originalSize)) * 100
               );
@@ -644,7 +711,7 @@ export const ImageConverterView: React.FC<ImageConverterViewProps> = ({ lang }) 
                   <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
                     <button
                       type="button"
-                      onClick={() => handleDownloadResult(res)}
+                      onClick={() => void handleDownloadResult(res)}
                       className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-95 transition-all"
                     >
                       <Download className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
@@ -661,7 +728,8 @@ export const ImageConverterView: React.FC<ImageConverterViewProps> = ({ lang }) 
                   </div>
                 </div>
               );
-            })
+            })}
+            </>
           )}
         </div>
       )}

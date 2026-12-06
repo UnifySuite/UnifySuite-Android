@@ -2,7 +2,7 @@ import type { Language } from '../types/index.ts';
 
 export const translations = {
   es: {
-    app_title: 'Media Hub Mobile',
+    app_title: 'UnifySuite Mobile',
     app_subtitle: 'Suite integral de herramientas y conversores para Android',
     search_placeholder: 'Buscar herramientas…',
     badge_mobile_active: 'ACTIVO',
@@ -49,7 +49,7 @@ export const translations = {
     img_contrast: 'Contraste',
     img_reset_adjustments: 'Restablecer',
     img_watermark: 'Marca de Agua',
-    img_watermark_placeholder: 'Texto de marca de agua (ej: Media Hub)',
+    img_watermark_placeholder: 'Texto de marca de agua (ej: UnifySuite)',
     img_watermark_opacity: 'Opacidad',
     img_watermark_pos: 'Posición',
     img_pos_br: 'Inf. Der.',
@@ -64,10 +64,14 @@ export const translations = {
     img_no_results: 'Aún no has procesado ninguna imagen.',
     img_saved_ratio: 'Ahorro',
     img_btn_download: 'Guardar',
+    img_btn_download_all: 'Guardar Todas',
     img_btn_share: 'Compartir',
     img_clear_all: 'Limpiar Todo',
     img_done_toast: 'Imágenes procesadas correctamente.',
     img_error_prefix: 'Error al procesar imagen',
+    file_saved_toast: 'Archivo guardado en',
+    file_shared_toast: 'Abriendo menú para compartir',
+    file_export_error: 'No se pudo exportar el archivo',
 
     // AudioLab
     audio_title: 'AudioLab Mobile',
@@ -129,7 +133,7 @@ export const translations = {
     doc_invalid_data: 'Formato inválido. Verifica la sintaxis de entrada.',
   },
   en: {
-    app_title: 'Media Hub Mobile',
+    app_title: 'UnifySuite Mobile',
     app_subtitle: 'All-in-one tools and converters suite for Android',
     search_placeholder: 'Search tools…',
     badge_mobile_active: 'ACTIVE',
@@ -176,7 +180,7 @@ export const translations = {
     img_contrast: 'Contrast',
     img_reset_adjustments: 'Reset',
     img_watermark: 'Watermark',
-    img_watermark_placeholder: 'Watermark text (e.g. Media Hub)',
+    img_watermark_placeholder: 'Watermark text (e.g. UnifySuite)',
     img_watermark_opacity: 'Opacity',
     img_watermark_pos: 'Position',
     img_pos_br: 'Bot. Right',
@@ -191,10 +195,14 @@ export const translations = {
     img_no_results: 'You have not processed any images yet.',
     img_saved_ratio: 'Saved',
     img_btn_download: 'Save',
+    img_btn_download_all: 'Save All',
     img_btn_share: 'Share',
     img_clear_all: 'Clear All',
     img_done_toast: 'Images processed successfully.',
     img_error_prefix: 'Failed to process image',
+    file_saved_toast: 'File saved to',
+    file_shared_toast: 'Opening share sheet',
+    file_export_error: 'Could not export file',
 
     // AudioLab
     audio_title: 'AudioLab Mobile',

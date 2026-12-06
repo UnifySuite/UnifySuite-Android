@@ -42,7 +42,7 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
   const [pdfBody, setPdfBody] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
   const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
-  const [pdfName, setPdfName] = useState('MediaHub_Document.pdf');
+  const [pdfName, setPdfName] = useState('UnifySuite_Document.pdf');
 
   const [dataInput, setDataInput] = useState('name,category,size_mb\nImageTools,media,12\nAudioLab,audio,8');
   const [dataOutput, setDataOutput] = useState('');
@@ -112,7 +112,7 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
     try {
       const blob = await generatePdfFromImages(images, pageSize);
       setPdfBlob(blob);
-      setPdfName(`MediaHub_Images_${Date.now()}.pdf`);
+      setPdfName(`UnifySuite_Images_${Date.now()}.pdf`);
       setStatusMessage({ type: 'success', text: getTranslation(lang, 'doc_pdf_ready') });
       soundManager.playSuccess();
     } catch (err) {
@@ -133,7 +133,7 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
     try {
       const blob = generatePdfFromText(pdfTitle, pdfBody);
       setPdfBlob(blob);
-      const safeTitle = (pdfTitle.trim() || 'MediaHub_Text').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const safeTitle = (pdfTitle.trim() || 'UnifySuite_Text').replace(/[^a-zA-Z0-9_-]+/g, '_');
       setPdfName(`${safeTitle}.pdf`);
       setStatusMessage({ type: 'success', text: getTranslation(lang, 'doc_pdf_ready') });
       soundManager.playSuccess();
@@ -173,12 +173,26 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
     }
   };
 
-  const handleDownloadData = () => {
+  const handleDownloadData = async () => {
     if (!dataOutput) return;
     soundManager.playClick();
     const mime = dataOutputExt === 'json' ? 'application/json' : 'text/csv;charset=utf-8';
     const blob = new Blob([dataOutput], { type: mime });
-    saveBlobAsFile(blob, `MediaHub_Converted_${Date.now()}.${dataOutputExt}`);
+    const fileName = `UnifySuite_Converted_${Date.now()}.${dataOutputExt}`;
+    try {
+      const location = await saveBlobAsFile(blob, fileName);
+      soundManager.playSuccess();
+      setStatusMessage({
+        type: 'success',
+        text: `${getTranslation(lang, 'file_saved_toast')}: ${location}`,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatusMessage({
+        type: 'error',
+        text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+      });
+    }
   };
 
   const handleShareData = async () => {
@@ -186,8 +200,24 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
     soundManager.playClick();
     const mime = dataOutputExt === 'json' ? 'application/json' : 'text/csv;charset=utf-8';
     const blob = new Blob([dataOutput], { type: mime });
-    const fileName = `MediaHub_Converted_${Date.now()}.${dataOutputExt}`;
-    await shareOrSaveBlob(blob, fileName, fileName, 'Media Hub Document Converter');
+    const fileName = `UnifySuite_Converted_${Date.now()}.${dataOutputExt}`;
+    try {
+      const outcome = await shareOrSaveBlob(blob, fileName, fileName, 'UnifySuite Document Converter');
+      soundManager.playSuccess();
+      setStatusMessage({
+        type: 'success',
+        text:
+          outcome === 'shared'
+            ? `${getTranslation(lang, 'file_shared_toast')}: ${fileName}`
+            : `${getTranslation(lang, 'file_saved_toast')}: Downloads/UnifySuite/${fileName}`,
+      });
+    } catch (err) {
+      const detail = err instanceof Error ? err.message : String(err);
+      setStatusMessage({
+        type: 'error',
+        text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+      });
+    }
   };
 
   const formatKb = (bytes: number) => `${(bytes / 1024).toFixed(1)} KB`;
@@ -418,8 +448,23 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
             <button
               type="button"
               onClick={() => {
-                soundManager.playClick();
-                saveBlobAsFile(pdfBlob, pdfName);
+                void (async () => {
+                  soundManager.playClick();
+                  try {
+                    const location = await saveBlobAsFile(pdfBlob, pdfName);
+                    soundManager.playSuccess();
+                    setStatusMessage({
+                      type: 'success',
+                      text: `${getTranslation(lang, 'file_saved_toast')}: ${location}`,
+                    });
+                  } catch (err) {
+                    const detail = err instanceof Error ? err.message : String(err);
+                    setStatusMessage({
+                      type: 'error',
+                      text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+                    });
+                  }
+                })();
               }}
               className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5"
             >
@@ -429,8 +474,31 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
             <button
               type="button"
               onClick={() => {
-                soundManager.playClick();
-                void shareOrSaveBlob(pdfBlob, pdfName, pdfName, 'PDF created with Media Hub Mobile');
+                void (async () => {
+                  soundManager.playClick();
+                  try {
+                    const outcome = await shareOrSaveBlob(
+                      pdfBlob,
+                      pdfName,
+                      pdfName,
+                      'PDF created with UnifySuite Mobile'
+                    );
+                    soundManager.playSuccess();
+                    setStatusMessage({
+                      type: 'success',
+                      text:
+                        outcome === 'shared'
+                          ? `${getTranslation(lang, 'file_shared_toast')}: ${pdfName}`
+                          : `${getTranslation(lang, 'file_saved_toast')}: Downloads/UnifySuite/${pdfName}`,
+                    });
+                  } catch (err) {
+                    const detail = err instanceof Error ? err.message : String(err);
+                    setStatusMessage({
+                      type: 'error',
+                      text: `${getTranslation(lang, 'file_export_error')}: ${detail}`,
+                    });
+                  }
+                })();
               }}
               className="flex-1 sm:flex-none px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
             >
@@ -497,7 +565,7 @@ export const DocumentConverterView: React.FC<DocumentConverterViewProps> = ({ la
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={handleDownloadData}
+                  onClick={() => void handleDownloadData()}
                   className="flex-1 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5 text-emerald-500" />

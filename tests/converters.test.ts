@@ -61,12 +61,12 @@ test('createWavBlobFromSamples and Bytebeat/SFX generators produce valid 16-bit 
 });
 
 test('generatePdfFromText produces valid PDF 1.4 structure and EOF marker', async () => {
-  const blob = generatePdfFromText('MediaHub Report', 'Line 1\nLine 2\nHello Android!');
+  const blob = generatePdfFromText('UnifySuite Report', 'Line 1\nLine 2\nHello Android!');
   const text = await blob.text();
   assert.ok(text.startsWith('%PDF-1.4'));
   assert.ok(text.includes('/Type /Catalog'));
   assert.ok(text.includes('/Type /Page'));
-  assert.ok(text.includes('MediaHub Report'));
+  assert.ok(text.includes('UnifySuite Report'));
   assert.ok(text.trimEnd().endsWith('%%EOF'));
 });
 
@@ -82,7 +82,7 @@ test('convertCsvToJson and convertJsonToCsv round-trip structured data', () => {
   assert.equal(backToCsv, csv);
 });
 
-test('translations ES/EN keys match and APP_REGISTRY contains all 10 MediaHub modules', () => {
+test('translations ES/EN keys match and APP_REGISTRY contains all 10 UnifySuite modules', () => {
   const esKeys = Object.keys(translations.es).sort();
   const enKeys = Object.keys(translations.en).sort();
   assert.deepEqual(esKeys, enKeys);
@@ -91,3 +91,4 @@ test('translations ES/EN keys match and APP_REGISTRY contains all 10 MediaHub mo
   const active = APP_REGISTRY.filter((a) => a.isAvailable);
   assert.equal(active.length, 3);
 });
+
